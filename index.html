@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BARCODE — Lyric & Emoji Party Game</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #141822;
+      --surface-2: #1c2230;
+      --border: #2a3244;
+      --text: #f3f5f8;
+      --muted: #94a3b8;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --blue: #2563eb;
+      --green: #10b981;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    .badge-count {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    /* Genre Filter Bar */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-chip {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Optional Timer Bar */
+    .timer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      gap: 10px;
+    }
+
+    .timer-display {
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      min-width: 68px;
+    }
+
+    .timer-display.urgent {
+      color: var(--accent);
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 310px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-genre {
+      background: rgba(37, 99, 235, 0.18);
+      color: #60a5fa;
+      border: 1px solid rgba(37, 99, 235, 0.4);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .tag-type {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .clue-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px 6px;
+    }
+
+    .clue-literal {
+      font-size: clamp(1.3rem, 3.6vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .clue-emoji {
+      font-size: clamp(2.4rem, 7vw, 3.6rem);
+      letter-spacing: 6px;
+      line-height: 1.35;
+    }
+
+    .answer-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      display: none;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .answer-box.visible {
+      display: block;
+    }
+
+    .answer-song {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+
+    .answer-artist {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .answer-note {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-reveal {
+      background: var(--blue);
+      color: #fff;
+      padding: 16px;
+      font-size: 1.05rem;
+    }
+
+    .btn-next {
+      background: var(--accent);
+      color: #fff;
+      padding: 16px;
+      font-size: 1.05rem;
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .score-header h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .team-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .team-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .team-name {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.98rem;
+      width: 100%;
+      outline: none;
+    }
+
+    .team-name:focus {
+      border-bottom: 1px solid var(--accent);
+    }
+
+    .team-score {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--green);
+      text-align: center;
+    }
+
+    .team-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .team-btns button {
+      padding: 7px;
+      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .team-btns button.plus {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>BARCODE</h1>
+        <span class="badge-count" id="deckCounter">0 / 0 left</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-ghost" onclick="resetDeck()">Reset Deck</button>
+      </div>
+    </header>
+
+    <div class="filters" id="genreFilters"></div>
+
+    <div class="timer-bar">
+      <div class="timer-display" id="timerDisplay">0:30</div>
+      <div class="timer-controls">
+        <button class="btn-sm" onclick="toggleTimer()" id="timerToggleBtn">Start</button>
+        <button class="btn-sm" onclick="setTimer(20)">20s</button>
+        <button class="btn-sm" onclick="setTimer(30)">30s</button>
+        <button class="btn-sm" onclick="setTimer(45)">45s</button>
+      </div>
+    </div>
+
+    <main class="card">
+      <div class="card-top">
+        <span class="tag-genre" id="cardGenre">Genre</span>
+        <span class="tag-type" id="cardType">Format</span>
+      </div>
+
+      <div class="clue-box">
+        <div id="clueText" class="clue-literal">Loading...</div>
+      </div>
+
+      <div class="answer-box" id="answerBox">
+        <div class="answer-song" id="answerSong"></div>
+        <div class="answer-artist" id="answerArtist"></div>
+        <div class="answer-note" id="answerNote"></div>
+      </div>
+
+      <div class="card-actions">
+        <button class="btn-reveal" onclick="revealAnswer()">Reveal Answer</button>
+        <button class="btn-next" onclick="nextCard()">Next Card →</button>
+      </div>
+    </main>
+
+    <section class="scoreboard">
+      <div class="score-header">
+        <h2>Scoreboard</h2>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-sm" onclick="addTeam()">+ Team</button>
+          <button class="btn-sm" onclick="resetScores()">Zero Scores</button>
+        </div>
+      </div>
+      <div class="teams-grid" id="teamsGrid"></div>
+    </section>
+  </div>
+
+  <script>
+    const CARDS = [
+      // ================= BOLLYWOOD (Hindi + Punjabi) =================
+      { id: 1, genre: "Bollywood", type: "Emoji", clue: "🥃🥃💧💧🔵🔵", song: "Aaj Blue Hai Paani Paani", artist: "Yo Yo Honey Singh", note: "Literal hook translation: Today the water is blue" },
+      { id: 2, genre: "Bollywood", type: "Literal", clue: "I kindly request that you gaze toward my direction at least a single time, O individual possessing dark, intense eyes.", song: "Kala Chashma", artist: "Amar Arshi, Badshah, Neha Kakkar", note: "Tainu kala chashma jachda ae / Dekh le ek baar" },
+      { id: 3, genre: "Bollywood", type: "Emoji", clue: "🕶️🖤👧🏽✨", song: "Kala Chashma", artist: "Badshah & Neha Kakkar", note: "Black sunglasses suiting her" },
+      { id: 4, genre: "Bollywood", type: "Literal", clue: "Because my entire existence depends upon your presence, kindly refrain from ever separating yourself from me.", song: "Tum Hi Ho", artist: "Arijit Singh", note: "Kyunki tum hi ho, ab tum hi ho, zindagi ab tum hi ho" },
+      { id: 5, genre: "Bollywood", type: "Emoji", clue: "🌧️💑🧣🎶", song: "Tum Hi Ho", artist: "Arijit Singh", note: "Iconic Aashiqui 2 rain jacket scene" },
+      { id: 6, genre: "Bollywood", type: "Literal", clue: "In the event that you are standing directly beside me, I feel zero concern regarding whatever else transpires in the universe.", song: "Agar Tum Saath Ho", artist: "Alka Yagnik & Arijit Singh", note: "Agar tum saath ho..." },
+      { id: 7, genre: "Bollywood", type: "Emoji", clue: "🧈🍗💃🏽🎉", song: "London Thumakda", artist: "Labh Janjua, Sonu Kakkar, Neha Kakkar", note: "Punjabi wedding dancefloor banger" },
+      { id: 8, genre: "Bollywood", type: "Literal", clue: "My nocturnal sleep and my daytime peace have both been stolen away; please inform me as to who has taken them.", song: "Chura Liya Hai Tumne Jo Dil Ko", artist: "Asha Bhosle & Mohammed Rafi", note: "Classic 70s Bollywood hook" },
+      { id: 9, genre: "Bollywood", type: "Emoji", clue: "🚂🏔️💃🏽🕺🏽", song: "Chaiyya Chaiyya", artist: "Sukhwinder Singh & Sapna Awasthi", note: "Dancing on top of a moving train" },
+      { id: 10, genre: "Bollywood", type: "Literal", clue: "Your elevated footwear produces a loud percussive sound upon the floor as you walk.", song: "High Rated Gabru", artist: "Guru Randhawa", note: "Tere high heels da..." },
+      { id: 11, genre: "Bollywood", type: "Emoji", clue: "👢🔊👑😎", song: "High Rated Gabru", artist: "Guru Randhawa", note: "High heels + top-rated young man" },
+      { id: 12, genre: "Bollywood", type: "Literal", clue: "I possess land, I possess real estate, and I possess automobiles—what items do you have in your possession? I have my mother.", song: "Deewaar (Dialogue / Remix)", artist: "Classic Bollywood", note: "Mere paas maa hai" },
+      { id: 13, genre: "Bollywood", type: "Emoji", clue: "🌴🥥💃🏽🥁", song: "Lungi Dance", artist: "Yo Yo Honey Singh", note: "Thalaiva tribute party track" },
+      { id: 14, genre: "Bollywood", type: "Literal", clue: "At this exact moment, the musical celebration has merely commenced.", song: "Abhi Toh Party Shuru Hui Hai", artist: "Badshah & Aastha Gill", note: "The party has just begun" },
+      { id: 15, genre: "Bollywood", type: "Emoji", clue: "5️⃣⭐🏨🥂🍾", song: "4 Botle Vodka", artist: "Yo Yo Honey Singh", note: "Four bottles of vodka, daily routine" },
+      { id: 16, genre: "Bollywood", type: "Literal", clue: "Please provide me with four glass containers of clear Russian distilled spirit; this is my standard daily routine.", song: "4 Botle Vodka", artist: "Yo Yo Honey Singh", note: "Kaam mera roz ka" },
+      { id: 17, genre: "Bollywood", type: "Emoji", clue: "🌊🏄🏽‍♂️☀️🌴", song: "Wavy", artist: "Karan Aujla", note: "Literal title pun: Wavy" },
+      { id: 18, genre: "Bollywood", type: "Literal", clue: "Whenever we deliver a public address, it is exclusively a victorious speech.", song: "Winning Speech", artist: "Karan Aujla", note: "Literal title translation" },
+      { id: 19, genre: "Bollywood", type: "Emoji", clue: "🏆🎤🗣️🔥", song: "Winning Speech", artist: "Karan Aujla", note: "Trophy + microphone speech" },
+      { id: 20, genre: "Bollywood", type: "Literal", clue: "Young men of Punjabi heritage have arrived in the metropolis of London and are causing a commotion.", song: "Proper Patola", artist: "Diljit Dosanjh & Badshah", note: "Punjabi club anthem" },
+      { id: 21, genre: "Bollywood", type: "Emoji", clue: "🐐👑🎶🔥", song: "G.O.A.T.", artist: "Diljit Dosanjh", note: "Greatest Of All Time" },
+      { id: 22, genre: "Bollywood", type: "Literal", clue: "I am riding around in an imported luxury vehicle while wearing dark eyewear, and the entire city is taking notice.", song: "Brown Munde", artist: "AP Dhillon & Gurinder Gill", note: "Brown Munde hook" },
+      { id: 23, genre: "Bollywood", type: "Emoji", clue: "🤎👦🏽🚗💨", song: "Brown Munde", artist: "AP Dhillon", note: "Literal title translation" },
+      { id: 24, genre: "Bollywood", type: "Literal", clue: "Excuse me, could you please step aside and grant me a clear pathway? I am currently proceeding onward.", song: "Excuses", artist: "AP Dhillon & Intense", note: "Kehndi hundi si chand tak raah bana de" },
+      { id: 25, genre: "Bollywood", type: "Emoji", clue: "🌙🛣️⭐💫", song: "Excuses", artist: "AP Dhillon", note: "Build a road all the way to the moon" },
+      { id: 26, genre: "Bollywood", type: "Literal", clue: "She used to state that I should construct a pathway extending all the way to the lunar surface.", song: "Excuses", artist: "AP Dhillon", note: "Opening line translation" },
+      { id: 27, genre: "Bollywood", type: "Emoji", clue: "🦁👑⚔️🩸", song: "295", artist: "Sidhu Moose Wala", note: "Legendary Punjabi anthem" },
+      { id: 28, genre: "Bollywood", type: "Literal", clue: "If you speak the unfiltered truth, you will be hit with section two hundred and ninety-five.", song: "295", artist: "Sidhu Moose Wala", note: "Sach bolega ta milu 295" },
+      { id: 29, genre: "Bollywood", type: "Emoji", clue: "💍👰🏽💃🏽✨", song: "Din Shagna Da", artist: "Jasleen Royal", note: "Every Indian wedding bridal entry song" },
+      { id: 30, genre: "Bollywood", type: "Literal", clue: "O female companion, please perform the traditional Punjabi folk dance until your ankles ache.", song: "Gallan Goodiyaan", artist: "Dil Dhadakne Do Cast", note: "Family dancefloor classic" },
+      { id: 31, genre: "Bollywood", type: "Emoji", clue: "💔🍺😢🎶", song: "Channa Mereya", artist: "Arijit Singh", note: "Heartbreak wedding anthem" },
+      { id: 32, genre: "Bollywood", type: "Literal", clue: "Before I depart from this gathering, kindly preserve me inside your fondest recollections.", song: "Channa Mereya", artist: "Arijit Singh", note: "Accha chalta hoon duaon mein yaad rakhna" },
+      { id: 33, genre: "Bollywood", type: "Emoji", clue: "💃🏽🔥🌶️❤️", song: "Sheila Ki Jawani", artist: "Sunidhi Chauhan", note: "Iconic 2010s Bollywood dance track" },
+      { id: 34, genre: "Bollywood", type: "Literal", clue: "My physical beauty is entirely out of your financial reach; nobody else can claim ownership over me.", song: "Sheila Ki Jawani", artist: "Sunidhi Chauhan", note: "Main toh tere haath na aani" },
+      { id: 35, genre: "Bollywood", type: "Emoji", clue: "🧿🖤💃🏽🕺🏽", song: "Kajra Re", artist: "Alisha Chinai, Shankar Mahadevan", note: "Kohl-lined eyes" },
+      { id: 36, genre: "Bollywood", type: "Literal", clue: "Do not inquire about my name or my place of residence; simply observe the rhythm of my footsteps.", song: "Badtameez Dil", artist: "Benny Dayal", note: "Badtameez dil maane na" },
+      { id: 37, genre: "Bollywood", type: "Emoji", clue: "🤪❤️🕺🏽🎉", song: "Badtameez Dil", artist: "Benny Dayal", note: "Misbehaving heart" },
+      { id: 38, genre: "Bollywood", type: "Literal", clue: "We have fallen deeply in love, so why should we experience fear of anyone in society?", song: "Pyaar Kiya To Darna Kya", artist: "Lata Mangeshkar", note: "Timeless Mughal-e-Azam classic" },
+      { id: 39, genre: "Bollywood", type: "Emoji", clue: "❄️🏔️🧣💑", song: "Kesariya", artist: "Arijit Singh", note: "Kesariya tera ishq hai piya" },
+      { id: 40, genre: "Bollywood", type: "Literal", clue: "Your romantic affection is saffron-hued, my beloved; whenever I touch you, I turn into crimson color.", song: "Kesariya", artist: "Arijit Singh", note: "Literal translation of the chorus" },
+
+      // ================= RAP / HIP-HOP (Post-1980) =================
+      { id: 41, genre: "Rap / Hip-Hop", type: "Emoji", clue: "🍝🤮👕👩", song: "Lose Yourself", artist: "Eminem", note: "Vomit on his sweater already, mom's spaghetti" },
+      { id: 42, genre: "Rap / Hip-Hop", type: "Literal", clue: "His palms are perspiring, his knees are lacking structural integrity, and his upper limbs feel excessively heavy.", song: "Lose Yourself", artist: "Eminem", note: "Opening lines" },
+      { id: 43, genre: "Rap / Hip-Hop", type: "Emoji", clue: "✉️🌧️🚗🌉", song: "Stan", artist: "Eminem ft. Dido", note: "Obsessed fan writing letters in the rain" },
+      { id: 44, genre: "Rap / Hip-Hop", type: "Literal", clue: "I respectfully request that the genuine Slim Shady elevate himself to a standing posture.", song: "The Real Slim Shady", artist: "Eminem", note: "Will the real Slim Shady please stand up?" },
+      { id: 45, genre: "Rap / Hip-Hop", type: "Emoji", clue: "🎤⚡🚀🗣️", song: "Rap God", artist: "Eminem", note: "Supersonic speed verse" },
+      { id: 46, genre: "Rap / Hip-Hop", type: "Literal", clue: "We commenced our journey at the lowest possible elevation, and now our entire crew has arrived at the summit.", song: "Started From the Bottom", artist: "Drake", note: "Started from the bottom now we're here" },
+      { id: 47, genre: "Rap / Hip-Hop", type: "Emoji", clue: "⬇️➡️⬆️👥", song: "Started From the Bottom", artist: "Drake", note: "Bottom to the top" },
+      { id: 48, genre: "Rap / Hip-Hop", type: "Literal", clue: "You previously contacted my cellular telephone late at night whenever you required my affection.", song: "Hotline Bling", artist: "Drake", note: "You used to call me on my cell phone" },
+      { id: 49, genre: "Rap / Hip-Hop", type: "Emoji", clue: "📞🌙🕺🏽🟧", song: "Hotline Bling", artist: "Drake", note: "Late-night phone call + orange box dance" },
+      { id: 50, genre: "Rap / Hip-Hop", type: "Literal", clue: "I harbor zero intention of asserting that she is a prospector of precious yellow metals, yet she does not associate with impoverished gentlemen.", song: "Gold Digger", artist: "Kanye West ft. Jamie Foxx", note: "Now I ain't sayin' she a gold digger..." },
+      { id: 51, genre: "Rap / Hip-Hop", type: "Emoji", clue: "⛏️🪙👰🏽💰", song: "Gold Digger", artist: "Kanye West", note: "Literal title visual" },
+      { id: 52, genre: "Rap / Hip-Hop", type: "Literal", clue: "No single individual should possess that excessive quantity of authority.", song: "POWER", artist: "Kanye West", note: "No one man should have all that power" },
+      { id: 53, genre: "Rap / Hip-Hop", type: "Emoji", clue: "🗼🇫🇷👯‍♂️💰", song: "N****s in Paris", artist: "Jay-Z & Kanye West", note: "Eiffel Tower + luxury flex" },
+      { id: 54, genre: "Rap / Hip-Hop", type: "Literal", clue: "If you are experiencing difficulties with females, I feel sympathy for you, son; I have ninety-nine issues, yet a woman is not among them.", song: "99 Problems", artist: "Jay-Z", note: "Classic 2003 hook" },
+      { id: 55, genre: "Rap / Hip-Hop", type: "Emoji", clue: "9️⃣9️⃣❗🚫👩", song: "99 Problems", artist: "Jay-Z", note: "99 problems" },
+      { id: 56, genre: "Rap / Hip-Hop", type: "Literal", clue: "In New York, concrete wildernesses where aspirations are manufactured, there is nothing you are incapable of achieving.", song: "Empire State of Mind", artist: "Jay-Z & Alicia Keys", note: "Concrete jungle where dreams are made of" },
+      { id: 57, genre: "Rap / Hip-Hop", type: "Emoji", clue: "🗽🏙️🍎✨", song: "Empire State of Mind", artist: "Jay-Z & Alicia Keys", note: "Big Apple anthem" },
+      { id: 58, genre: "Rap / Hip-Hop", type: "Literal", clue: "Assume a seated position and exhibit modesty.", song: "HUMBLE.", artist: "Kendrick Lamar", note: "Sit down, be humble" },
+      { id: 59, genre: "Rap / Hip-Hop", type: "Emoji", clue: "🪑⬇️🤐🙏🏽", song: "HUMBLE.", artist: "Kendrick Lamar", note: "Sit down, be humble" },
+      { id: 60, genre: "Rap / Hip-Hop", type: "Literal", clue: "Acquire a swimming pool full of alcoholic beverages, and subsequently submerge yourself inside it.", song: "Swimming Pools (Drank)", artist: "Kendrick Lamar", note: "Pool full of liquor then you dive in it" },
+      { id: 61, genre: "Rap / Hip-Hop", type: "Emoji", clue: "🏊🏽‍♂️🥃🍾💦", song: "Swimming Pools (Drank)", artist: "Kendrick Lamar", note: "Diving into a pool of liquor" },
+      { id: 62, genre: "Rap / Hip-Hop", type: "Literal", clue: "I perceive individuals who are no longer living.", song: "Not Like Us", artist: "Kendrick Lamar", note: "I see dead people" },
+      { id: 63, genre: "Rap / Hip-Hop", type: "Emoji", clue: "🦉🚫🇺🇸🎶", song: "Not Like Us", artist: "Kendrick Lamar", note: "2024 cultural phenomenon" },
+      { id: 64, genre: "Rap / Hip-Hop", type: "Literal", clue: "Go ahead, shorty, it is the anniversary of your birth; we are going to celebrate as if it is the anniversary of your birth.", song: "In Da Club", artist: "50 Cent", note: "Go shawty, it's your birthday" },
+      { id: 65, genre: "Rap / Hip-Hop", type: "Emoji", clue: "🎂🍾俱乐部🎉", song: "In Da Club", artist: "50 Cent", note: "Birthday bottle service in the club" },
+      { id: 66, genre: "Rap / Hip-Hop", type: "Literal", clue: "The west coast of California possesses complete knowledge of how to host a celebration.", song: "California Love", artist: "2Pac ft. Dr. Dre", note: "California knows how to party" },
+      { id: 67, genre: "Rap / Hip-Hop", type: "Emoji", clue: "🌴☀️🕶️❤️", song: "California Love", artist: "2Pac & Dr. Dre", note: "West Coast anthem" },
+      { id: 68, genre: "Rap / Hip-Hop", type: "Literal", clue: "It was entirely a nocturnal hallucination; I previously perused Word Up! magazine.", song: "Juicy", artist: "The Notorious B.I.G.", note: "It was all a dream..." },
+      { id: 69, genre: "Rap / Hip-Hop", type: "Emoji", clue: "💭📖👑💰", song: "Juicy", artist: "The Notorious B.I.G.", note: "From dreams to crown" },
+      { id: 70, genre: "Rap / Hip-Hop", type: "Literal", clue: "First things first, may Uncle Phil rest in eternal peace.", song: "No Role Modelz", artist: "J. Cole", note: "First things first rest in peace Uncle Phil" },
+      { id: 71, genre: "Rap / Hip-Hop", type: "Emoji", clue: "🎢🌌🔥👨🏽‍🚀", song: "SICKO MODE", artist: "Travis Scott", note: "Astroworld rollercoaster + astronaut" },
+      { id: 72, genre: "Rap / Hip-Hop", type: "Literal", clue: "Monetary currency governs every single aspect surrounding my existence.", song: "C.R.E.A.M.", artist: "Wu-Tang Clan", note: "Cash Rules Everything Around Me" },
+      { id: 73, genre: "Rap / Hip-Hop", type: "Emoji", clue: "💵👑🌍🐝", song: "C.R.E.A.M.", artist: "Wu-Tang Clan", note: "Cash rules everything + Killer Bees" },
+      { id: 74, genre: "Rap / Hip-Hop", type: "Literal", clue: "Excuse me, Miss Jackson, I am genuinely sincere; I never intended to cause your daughter to shed tears.", song: "Ms. Jackson", artist: "OutKast", note: "I'm sorry Ms. Jackson, ooh, I am for real" },
+      { id: 75, genre: "Rap / Hip-Hop", type: "Emoji", clue: "💐🙇🏽‍♂️😭👩🏽", song: "Ms. Jackson", artist: "OutKast", note: "Apologizing to the mother" },
+      { id: 76, genre: "Rap / Hip-Hop", type: "Literal", clue: "When a troublesome individual enters your vicinity, you must place it down, invert it, and play it backward.", song: "Work It", artist: "Missy Elliott", note: "Put my thang down, flip it and reverse it" },
+      { id: 77, genre: "Rap / Hip-Hop", type: "Emoji", clue: "⬇️🔄⏪🎤", song: "Work It", artist: "Missy Elliott", note: "Down, flip, reverse" },
+      { id: 78, genre: "Rap / Hip-Hop", type: "Literal", clue: "Realize that I am a female beast, a ferocious creature; leave me stranded in Sri Lanka.", song: "Monster", artist: "Kanye West (Nicki Minaj Verse)", note: "Pull up in the monster, automobile gangsta" },
+      { id: 79, genre: "Rap / Hip-Hop", type: "Emoji", clue: "👹🏎️🇱🇰🎀", song: "Monster", artist: "Kanye West / Nicki Minaj", note: "Iconic Nicki Minaj verse" },
+      { id: 80, genre: "Rap / Hip-Hop", type: "Literal", clue: "This is the manner in which we carry out our activities.", song: "This Is How We Do It", artist: "Montell Jordan", note: "90s Friday night classic" },
+
+      // ================= POP (Post-1980) =================
+      { id: 81, genre: "Pop", type: "Emoji", clue: "💃🏽🪩🕺🏽🌙", song: "Billie Jean", artist: "Michael Jackson", note: "King of Pop 80s classic" },
+      { id: 82, genre: "Pop", type: "Literal", clue: "Billie Jean is not my romantic partner; she is merely an acquaintance who asserts that I am the biological father.", song: "Billie Jean", artist: "Michael Jackson", note: "The kid is not my son" },
+      { id: 83, genre: "Pop", type: "Emoji", clue: "🧟‍♂️🌕🎬🍿", song: "Thriller", artist: "Michael Jackson", note: "Midnight zombies + movie theater" },
+      { id: 84, genre: "Pop", type: "Literal", clue: "Because this is a suspenseful horror spectacle occurring at midnight, and nobody is going to rescue you from the approaching beast.", song: "Thriller", artist: "Michael Jackson", note: "Chorus translation" },
+      { id: 85, genre: "Pop", type: "Emoji", clue: "☂️🌧️🖤💃🏽", song: "Umbrella", artist: "Rihanna ft. Jay-Z", note: "Stand under my umbrella, ella, ella" },
+      { id: 86, genre: "Pop", type: "Literal", clue: "When the solar rays illuminate us, we will radiate together; I informed you that I will remain present perpetually.", song: "Umbrella", artist: "Rihanna", note: "When the sun shines, we'll shine together" },
+      { id: 87, genre: "Pop", type: "Emoji", clue: "💍🚫👯‍♀️🎶", song: "Single Ladies (Put a Ring on It)", artist: "Beyoncé", note: "If you liked it then you shoulda put a ring on it" },
+      { id: 88, genre: "Pop", type: "Literal", clue: "In the event that you felt affection for it, you ought to have placed a circular band of precious metal upon that finger.", song: "Single Ladies", artist: "Beyoncé", note: "Chorus translation" },
+      { id: 89, genre: "Pop", type: "Emoji", clue: "🐍🖤👑📞", song: "Look What You Made Me Do", artist: "Taylor Swift", note: "Old Taylor can't come to the phone right now" },
+      { id: 90, genre: "Pop", type: "Literal", clue: "I regret to inform you that the previous version of Taylor is currently unable to answer the telephone. Why? Because she has expired.", song: "Look What You Made Me Do", artist: "Taylor Swift", note: "Bridge spoken line" },
+      { id: 91, genre: "Pop", type: "Emoji", clue: "💃🏽👗✨🎶", song: "Shake It Off", artist: "Taylor Swift", note: "Players gonna play, haters gonna hate" },
+      { id: 92, genre: "Pop", type: "Literal", clue: "The establishment of a tavern is not the optimal location to discover a romantic partner, so the drinking counter is where I frequent.", song: "Shape of You", artist: "Ed Sheeran", note: "The club isn't the best place to find a lover" },
+      { id: 93, genre: "Pop", type: "Emoji", clue: "🍸🏋🏽‍♂️❤️📐", song: "Shape of You", artist: "Ed Sheeran", note: "Bar + love with your shape" },
+      { id: 94, genre: "Pop", type: "Literal", clue: "Baby, you are an explosive pyrotechnic display; proceed onward and allow your vibrant hues to erupt.", song: "Firework", artist: "Katy Perry", note: "Baby you're a firework" },
+      { id: 95, genre: "Pop", type: "Emoji", clue: "🎆✨💥👩🏻", song: "Firework", artist: "Katy Perry", note: "Literal title visual" },
+      { id: 96, genre: "Pop", type: "Literal", clue: "I desire your affection and I desire your retribution; you and I possess the potential to compose a flawed romantic narrative.", song: "Bad Romance", artist: "Lady Gaga", note: "I want your love and I want your revenge" },
+      { id: 97, genre: "Pop", type: "Emoji", clue: "🃏😐🎲🎰", song: "Poker Face", artist: "Lady Gaga", note: "Can't read my poker face" },
+      { id: 98, genre: "Pop", type: "Literal", clue: "Greetings from the opposing side; I must have telephoned a thousand separate times.", song: "Hello", artist: "Adele", note: "Hello from the other side" },
+      { id: 99, genre: "Pop", type: "Emoji", clue: "👋🏽📞1️⃣0️⃣0️⃣0️⃣", song: "Hello", artist: "Adele", note: "Called a thousand times" },
+      { id: 100, genre: "Pop", type: "Literal", clue: "Never mind, I shall locate an individual who resembles you; I wish nothing except the absolute finest for you as well.", song: "Someone Like You", artist: "Adele", note: "Never mind, I'll find someone like you" },
+      { id: 101, genre: "Pop", type: "Emoji", clue: "🚗🪪😭🛣️", song: "Drivers License", artist: "Olivia Rodrigo", note: "Got my driver's license last week" },
+      { id: 102, genre: "Pop", type: "Literal", clue: "I acquired my official motor vehicle operating permit during the previous seven-day period, precisely as we had perpetually discussed.", song: "Drivers License", artist: "Olivia Rodrigo", note: "Opening line" },
+      { id: 103, genre: "Pop", type: "Emoji", clue: "🍉🍭☀️🌊", song: "Watermelon Sugar", artist: "Harry Styles", note: "Literal title visual" },
+      { id: 104, genre: "Pop", type: "Literal", clue: "Do not believe my words, merely observe; halt, wait a single moment, and pour some liquor into my cup.", song: "Uptown Funk", artist: "Mark Ronson ft. Bruno Mars", note: "Don't believe me just watch" },
+      { id: 105, genre: "Pop", type: "Emoji", clue: "🕶️🕺🏽🎺🔥", song: "Uptown Funk", artist: "Mark Ronson & Bruno Mars", note: "Uptown Funk gonna give it to you" },
+      { id: 106, genre: "Pop", type: "Literal", clue: "I am fully awake and staring at the ceiling, blinded by the intense illumination; I cannot fall asleep until I sense your physical contact.", song: "Blinding Lights", artist: "The Weeknd", note: "Ooh, I'm blinded by the lights" },
+      { id: 107, genre: "Pop", type: "Emoji", clue: "😵‍💫💡🌃🏎️", song: "Blinding Lights", artist: "The Weeknd", note: "Blinded by the lights" },
+      { id: 108, genre: "Pop", type: "Literal", clue: "Oh baby, baby, how was I expected to realize that something was not functioning properly here?", song: "...Baby One More Time", artist: "Britney Spears", note: "1998 debut smash" },
+      { id: 109, genre: "Pop", type: "Emoji", clue: "👩‍🏫🏫🔔👧🏼", song: "...Baby One More Time", artist: "Britney Spears", note: "Iconic school hallway music video" },
+      { id: 110, genre: "Pop", type: "Literal", clue: "You are my combustion, my singular aspiration; believe me when I state that I desire it to occur in that specific manner.", song: "I Want It That Way", artist: "Backstreet Boys", note: "Tell me why!" },
+      { id: 111, genre: "Pop", type: "Emoji", clue: "✈️🤍👦🏼🎤", song: "I Want It That Way", artist: "Backstreet Boys", note: "All-white outfits at the airport" },
+      { id: 112, genre: "Pop", type: "Literal", clue: "Because I am experiencing joy, clap your hands along if you feel like an enclosed structure lacking a roof.", song: "Happy", artist: "Pharrell Williams", note: "Clap along if you feel like a room without a roof" },
+      { id: 113, genre: "Pop", type: "Emoji", clue: "😄👏🏽🏠🚫", song: "Happy", artist: "Pharrell Williams", note: "Room without a roof" },
+      { id: 114, genre: "Pop", type: "Literal", clue: "Is it currently past the appropriate hour to express remorse? Because I am missing more than merely your physical form.", song: "Sorry", artist: "Justin Bieber", note: "Is it too late now to say sorry?" },
+      { id: 115, genre: "Pop", type: "Emoji", clue: "☕☀️😴🎶", song: "Espresso", artist: "Sabrina Carpenter", note: "That's that me espresso" },
+      { id: 116, genre: "Pop", type: "Literal", clue: "I am keeping him awake late at night because I am a singer; is that not endearing? I suppose so—that is my concentrated Italian coffee.", song: "Espresso", artist: "Sabrina Carpenter", note: "2024 summer smash" },
+      { id: 117, genre: "Pop", type: "Emoji", clue: "💐🛒✍️💃🏽", song: "Flowers", artist: "Miley Cyrus", note: "I can buy myself flowers" },
+      { id: 118, genre: "Pop", type: "Literal", clue: "I am capable of purchasing botanical blossoms for myself and inscribing my own name inside the beach sand.", song: "Flowers", artist: "Miley Cyrus", note: "Chorus translation" },
+      { id: 119, genre: "Pop", type: "Emoji", clue: "🕺🏽💃🏽🪩7️⃣0️⃣", song: "Levitating", artist: "Dua Lipa", note: "You want me, I want you baby, my sugarboo" },
+      { id: 120, genre: "Pop", type: "Literal", clue: "My hips do not fabricate falsehoods, and I am beginning to perceive that it is accurate.", song: "Hips Don't Lie", artist: "Shakira ft. Wyclef Jean", note: "Shakira, Shakira!" },
+
+      // ================= R&B (Post-1980) =================
+      { id: 121, genre: "R&B", type: "Emoji", clue: "📱🚫🔋🍑", song: "Peaches", artist: "Justin Bieber ft. Daniel Caesar, Giveon", note: "I got my peaches out in Georgia" },
+      { id: 122, genre: "R&B", type: "Literal", clue: "I acquire my stone fruits in the state of Georgia, and I obtain my cannabis from California.", song: "Peaches", artist: "Justin Bieber, Daniel Caesar, Giveon", note: "Opening hook" },
+      { id: 123, genre: "R&B", type: "Emoji", clue: "🚪🔓🎶🥂", song: "Leave the Door Open", artist: "Silk Sonic (Bruno Mars & Anderson .Paak)", note: "I'ma leave the door open" },
+      { id: 124, genre: "R&B", type: "Literal", clue: "I intend to keep the entryway unlatched, hoping that you feel inclined to pay me a visit tonight.", song: "Leave the Door Open", artist: "Silk Sonic", note: "Chorus translation" },
+      { id: 125, genre: "R&B", type: "Emoji", clue: "👻🥔🛋️🥔", song: "No Scrubs", artist: "TLC", note: "A scrub is a guy that thinks he's fly" },
+      { id: 126, genre: "R&B", type: "Literal", clue: "I hold zero desire for any scrub; a scrub is a male who believes he is stylish, yet he is also known as an idle freeloader.", song: "No Scrubs", artist: "TLC", note: "90s R&B classic" },
+      { id: 127, genre: "R&B", type: "Emoji", clue: "🗣️📛🗣️📛", song: "Say My Name", artist: "Destiny's Child", note: "Say my name, say my name" },
+      { id: 128, genre: "R&B", type: "Literal", clue: "Articulate my personal appellation; when nobody is in your immediate vicinity, utter 'Baby, I adore you.'", song: "Say My Name", artist: "Destiny's Child", note: "Chorus translation" },
+      { id: 129, genre: "R&B", type: "Emoji", clue: "🔥🕯️✍️🔥", song: "Let It Burn", artist: "Usher", note: "Gotta let it burn" },
+      { id: 130, genre: "R&B", type: "Literal", clue: "These are my formal admissions: just when I believed I had spoken all that I could speak, I committed a grave error.", song: "Confessions Part II", artist: "Usher", note: "2004 R&B anthem" },
+      { id: 131, genre: "R&B", type: "Emoji", clue: "7️⃣🕐🚗🌧️", song: "7:00 on Brookline / Yeah!", artist: "Usher ft. Lil Jon & Ludacris", note: "Peace up, A-Town down!" },
+      { id: 132, genre: "R&B", type: "Literal", clue: "A tornado flew around my chamber prior to your arrival; excuse the untidy condition it left behind.", song: "Thinkin Bout You", artist: "Frank Ocean", note: "A tornado flew around my room before you came" },
+      { id: 133, genre: "R&B", type: "Emoji", clue: "🌪️🛏️💭👦🏽", song: "Thinkin Bout You", artist: "Frank Ocean", note: "Tornado flew around my room" },
+      { id: 134, genre: "R&B", type: "Literal", clue: "Every single time I close my eyelids, I awaken experiencing an intense physical sensation.", song: "Freek'n You", artist: "Jodeci", note: "JoJo's Bizarre Adventure outro & 90s R&B classic" },
+      { id: 135, genre: "R&B", type: "Emoji", clue: "🔴🦴👻👀", song: "Redbone", artist: "Childish Gambino", note: "Stay woke!" },
+      { id: 136, genre: "R&B", type: "Literal", clue: "Remain vigilant and alert, because individuals are surreptitiously creeping around.", song: "Redbone", artist: "Childish Gambino", note: "Stay woke, they creepin'" },
+      { id: 137, genre: "R&B", type: "Emoji", clue: "🔪❤️🩸🏃🏽‍♂️", song: "Kill Bill", artist: "SZA", note: "I might kill my ex, not the best idea" },
+      { id: 138, genre: "R&B", type: "Literal", clue: "There is a distinct possibility that I may terminate my former romantic partner, though I acknowledge that is not the wisest course of action.", song: "Kill Bill", artist: "SZA", note: "Chorus translation" },
+      { id: 139, genre: "R&B", type: "Emoji", clue: "❄️🥶💊🎶", song: "The Hills", artist: "The Weeknd", note: "I only call you when it's half past five" },
+      { id: 140, genre: "R&B", type: "Literal", clue: "I exclusively telephone you when the clock reads five-thirty in the morning; the sole occasion I will be by your side is when I am intoxicated.", song: "The Hills", artist: "The Weeknd", note: "Chorus translation" },
+      { id: 141, genre: "R&B", type: "Emoji", clue: "⭐👦🏽✝️🏎️", song: "Starboy", artist: "The Weeknd ft. Daft Punk", note: "Look what you've done, I'm a starboy" },
+      { id: 142, genre: "R&B", type: "Literal", clue: "Do not chase after cascading bodies of water; please adhere strictly to the rivers and the lakes to which you are accustomed.", song: "Waterfalls", artist: "TLC", note: "Don't go chasing waterfalls" },
+      { id: 143, genre: "R&B", type: "Emoji", clue: "🚫🏃🏽‍♂️💦🏞️", song: "Waterfalls", artist: "TLC", note: "Don't go chasing waterfalls" },
+      { id: 144, genre: "R&B", type: "Literal", clue: "You are the finest creation that has ever belonged to me; I shall never relinquish you.", song: "Best Part", artist: "Daniel Caesar ft. H.E.R.", note: "You're the best part" },
+      { id: 145, genre: "R&B", type: "Emoji", clue: "☀️☕🌅💑", song: "Best Part", artist: "Daniel Caesar & H.E.R.", note: "You're the coffee that I need in the morning" },
+      { id: 146, genre: "R&B", type: "Literal", clue: "If I did not possess you, some individuals desire diamond rings, while others simply want everything.", song: "If I Ain't Got You", artist: "Alicia Keys", note: "Some people want it all, but I don't want nothing at all" },
+      { id: 147, genre: "R&B", type: "Emoji", clue: "🎹💍🚫❤️", song: "If I Ain't Got You", artist: "Alicia Keys", note: "Piano ballad classic" },
+      { id: 148, genre: "R&B", type: "Literal", clue: "We no longer communicate verbally as we once did.", song: "We Don't Talk Anymore", artist: "Charlie Puth ft. Selena Gomez", note: "Literal hook" },
+      { id: 149, genre: "R&B", type: "Emoji", clue: "🤐📵💔👥", song: "We Don't Talk Anymore", artist: "Charlie Puth & Selena Gomez", note: "No longer talking" },
+      { id: 150, genre: "R&B", type: "Literal", clue: "I will always harbor deep affection for you.", song: "I Will Always Love You", artist: "Whitney Houston", note: "1992 vocal powerhouse" },
+      { id: 151, genre: "R&B", type: "Emoji", clue: "💜🌧️🎸🏍️", song: "Purple Rain", artist: "Prince", note: "1984 classic" },
+      { id: 152, genre: "R&B", type: "Literal", clue: "I never desired to witness you experiencing sorrow; I only wanted to see you laughing inside the violet precipitation.", song: "Purple Rain", artist: "Prince", note: "Chorus translation" },
+      { id: 153, genre: "R&B", type: "Emoji", clue: "📞❤️🎶🎹", song: "I Just Called to Say I Love You", artist: "Stevie Wonder", note: "1984 classic" },
+      { id: 154, genre: "R&B", type: "Literal", clue: "My brain is informing me that I should refrain, yet my physical anatomy is telling me to proceed.", song: "Bump n' Grind", artist: "R. Kelly", note: "My mind's telling me no..." },
+      { id: 155, genre: "R&B", type: "Emoji", clue: "🧠🚫💪🏽✅", song: "Bump n' Grind", artist: "R. Kelly", note: "Mind says no, body says yes" },
+      { id: 156, genre: "R&B", type: "Literal", clue: "Permit me to express my affection for you, and I will teach you how to properly adore yourself.", song: "Let Me Love You", artist: "Mario", note: "2004 R&B staple" },
+      { id: 157, genre: "R&B", type: "Emoji", clue: "🤒❤️🩺💊", song: "So Sick", artist: "Ne-Yo", note: "So sick of love songs" },
+      { id: 158, genre: "R&B", type: "Literal", clue: "I have grown profoundly nauseated by romantic musical compositions, so tired of shedding tears.", song: "So Sick", artist: "Ne-Yo", note: "Chorus translation" },
+      { id: 159, genre: "R&B", type: "Emoji", clue: "🔥📖👩🏽‍🦱🎶", song: "Girl on Fire", artist: "Alicia Keys", note: "This girl is on fire" },
+      { id: 160, genre: "R&B", type: "Literal", clue: "Cause all of me adores every single portion of you; I love your curves and all of your jagged edges.", song: "All of Me", artist: "John Legend", note: "Wedding ballad staple" },
+
+      // ================= ROCK / ALT (Post-1980) =================
+      { id: 161, genre: "Rock / Alt", type: "Emoji", clue: "👶🏽🎸👻🎶", song: "Smells Like Teen Spirit", artist: "Nirvana", note: "Nevermind baby cover + grunge anthem" },
+      { id: 162, genre: "Rock / Alt", type: "Literal", clue: "With the illumination extinguished, the situation becomes less hazardous; here we are now, please provide us with amusement.", song: "Smells Like Teen Spirit", artist: "Nirvana", note: "With the lights out, it's less dangerous" },
+      { id: 163, genre: "Rock / Alt", type: "Emoji", clue: "🧱🧱🧱🧱", song: "Wonderwall", artist: "Oasis", note: "After all, you're my wonderwall" },
+      { id: 164, genre: "Rock / Alt", type: "Literal", clue: "Today is going to be the day that they are going to return it back to you; by now you ought to have somehow realized what you must do.", song: "Wonderwall", artist: "Oasis", note: "Opening lines" },
+      { id: 165, genre: "Rock / Alt", type: "Emoji", clue: "👁️🐯🥊🏃🏽‍♂️", song: "Eye of the Tiger", artist: "Survivor", note: "Rocky III training anthem" },
+      { id: 166, genre: "Rock / Alt", type: "Literal", clue: "It is the ocular organ of the large striped feline, it is the excitement of the combat.", song: "Eye of the Tiger", artist: "Survivor", note: "1982 classic" },
+      { id: 167, genre: "Rock / Alt", type: "Emoji", clue: "🌍🌧️Africa🎶", song: "Africa", artist: "Toto", note: "I bless the rains down in Africa" },
+      { id: 168, genre: "Rock / Alt", type: "Literal", clue: "I bestow my spiritual benedictions upon the precipitation descending upon the continent of Africa.", song: "Africa", artist: "Toto", note: "1982 iconic chorus" },
+      { id: 169, genre: "Rock / Alt", type: "Emoji", clue: "🌃🚂👩🏽👨🏽", song: "Don't Stop Believin'", artist: "Journey", note: "Took the midnight train going anywhere" },
+      { id: 170, genre: "Rock / Alt", type: "Literal", clue: "Merely a young female from a modest municipality, residing in an isolated universe; she boarded the twelve-o'clock locomotive headed toward any destination.", song: "Don't Stop Believin'", artist: "Journey", note: "Opening verse" },
+      { id: 171, genre: "Rock / Alt", type: "Emoji", clue: "🧟‍♂️🧠🪖🇮🇪", song: "Zombie", artist: "The Cranberries", note: "In your head, in your head, zombie" },
+      { id: 172, genre: "Rock / Alt", type: "Literal", clue: "Inside your cranial cavity, inside your cranial cavity, an undead reanimated corpse is engaged in warfare.", song: "Zombie", artist: "The Cranberries", note: "90s alt-rock anthem" },
+      { id: 173, genre: "Rock / Alt", type: "Emoji", clue: "🌴🏨🦅🎸", song: "Californication", artist: "Red Hot Chili Peppers", note: "Dream of Californication" },
+      { id: 174, genre: "Rock / Alt", type: "Literal", clue: "Psychic spies originating from China attempt to pilfer your mental elation.", song: "Californication", artist: "Red Hot Chili Peppers", note: "Opening line" },
+      { id: 175, genre: "Rock / Alt", type: "Emoji", clue: "🔢😶‍🌫️🎸💥", song: "In the End", artist: "Linkin Park", note: "I tried so hard and got so far..." },
+      { id: 176, genre: "Rock / Alt", type: "Literal", clue: "I exerted maximum effort and traveled an immense distance, yet at the conclusion of everything, it holds zero significance.", song: "In the End", artist: "Linkin Park", note: "2000 nu-metal classic" },
+      { id: 177, genre: "Rock / Alt", type: "Emoji", clue: "😵‍💫🚫❤️‍🩹🎸", song: "Numb", artist: "Linkin Park", note: "I've become so numb, I can't feel you there" },
+      { id: 178, genre: "Rock / Alt", type: "Literal", clue: "Wake me up once the ninth month of the Gregorian calendar reaches its conclusion.", song: "Wake Me Up When September Ends", artist: "Green Day", note: "Literal title translation" },
+      { id: 179, genre: "Rock / Alt", type: "Emoji", clue: "😴🗓️9️⃣🍂", song: "Wake Me Up When September Ends", artist: "Green Day", note: "Sleep through September" },
+      { id: 180, genre: "Rock / Alt", type: "Literal", clue: "I traverse a solitary thoroughfare, the sole roadway that I have ever been acquainted with.", song: "Boulevard of Broken Dreams", artist: "Green Day", note: "I walk a lonely road" },
+      { id: 181, genre: "Rock / Alt", type: "Emoji", clue: "🚶🏽‍♂️🛣️💔🌑", song: "Boulevard of Broken Dreams", artist: "Green Day", note: "Walking a lonely road" },
+      { id: 182, genre: "Rock / Alt", type: "Literal", clue: "Emergent from my enclosure, and I have been performing admirably; I must remain depressed because I desire it all.", song: "Mr. Brightside", artist: "The Killers", note: "Coming out of my cage and I've been doing just fine" },
+      { id: 183, genre: "Rock / Alt", type: "Emoji", clue: "⛓️🚪☀️💋", song: "Mr. Brightside", artist: "The Killers", note: "Started out with a kiss, how did it end up like this?" },
+      { id: 184, genre: "Rock / Alt", type: "Literal", clue: "Observe this photographic print; every single occasion I gaze upon it, it induces laughter.", song: "Photograph", artist: "Nickelback", note: "Look at this photograph" },
+      { id: 185, genre: "Rock / Alt", type: "Emoji", clue: "🖼️👀😂🇨🇦", song: "Photograph", artist: "Nickelback", note: "Look at this photograph" },
+      { id: 186, genre: "Rock / Alt", type: "Literal", clue: "Yellow-tinted illumination: observe the celestial bodies, observe how they radiate specifically for you.", song: "Yellow", artist: "Coldplay", note: "Look at the stars, look how they shine for you" },
+      { id: 187, genre: "Rock / Alt", type: "Emoji", clue: "⭐💛✨🌌", song: "Yellow", artist: "Coldplay", note: "They were all yellow" },
+      { id: 188, genre: "Rock / Alt", type: "Literal", clue: "I previously exercised dominion over the entire globe; oceanic waters would elevate whenever I issued the command.", song: "Viva La Vida", artist: "Coldplay", note: "I used to rule the world" },
+      { id: 189, genre: "Rock / Alt", type: "Emoji", clue: "👑🌍🌊🔔", song: "Viva La Vida", artist: "Coldplay", note: "Jerusalem bells are ringing" },
+      { id: 190, genre: "Rock / Alt", type: "Literal", clue: "Welcome to the dense tropical rainforest; we possess recreational pastimes and competitive amusements.", song: "Welcome to the Jungle", artist: "Guns N' Roses", note: "We got fun and games" },
+      { id: 191, genre: "Rock / Alt", type: "Emoji", clue: "🌴🐅🎮🎸", song: "Welcome to the Jungle", artist: "Guns N' Roses", note: "Jungle + fun and games" },
+      { id: 192, genre: "Rock / Alt", type: "Literal", clue: "She possesses a countenance that reminds me of cherished childhood recollections, where everything felt as fresh as the bright cerulean sky.", song: "Sweet Child O' Mine", artist: "Guns N' Roses", note: "1987 guitar riff legend" },
+      { id: 193, genre: "Rock / Alt", type: "Emoji", clue: "⚡🖤🎸🎩", song: "Back in Black", artist: "AC/DC", note: "1980 hard rock classic" },
+      { id: 194, genre: "Rock / Alt", type: "Literal", clue: "I have returned dressed in dark monochrome attire; I escaped from the containment bag and I am ecstatic to be back.", song: "Back in Black", artist: "AC/DC", note: "Opening lines" },
+      { id: 195, genre: "Rock / Alt", type: "Emoji", clue: "⛈️⚡🎸🤘🏽", song: "Thunderstruck", artist: "AC/DC", note: "You've been thunderstruck!" },
+      { id: 196, genre: "Rock / Alt", type: "Literal", clue: "Because you are a misfit, you are a bizarre individual; what activity are you even engaged in here? You do not fit in.", song: "Creep", artist: "Radiohead", note: "I'm a creep, I'm a weirdo" },
+      { id: 197, genre: "Rock / Alt", type: "Emoji", clue: "👀🛸👽🚫", song: "Creep", artist: "Radiohead", note: "I don't belong here" },
+      { id: 198, genre: "Rock / Alt", type: "Literal", clue: "Say it is not accurate; I will refrain from departing; extinguish the illumination and escort me to my residence.", song: "All the Small Things", artist: "Blink-182", note: "Turn the lights off, carry me home" },
+      { id: 199, genre: "Rock / Alt", type: "Emoji", clue: "💡🚫🏠🎸", song: "All the Small Things", artist: "Blink-182", note: "Turn the lights off, carry me home" },
+      { id: 200, genre: "Rock / Alt", type: "Literal", clue: "Oh, we are halfway toward our destination; oh, we are surviving purely on supplications.", song: "Livin' on a Prayer", artist: "Bon Jovi", note: "Whoa, we're halfway there!" }
+    ];
+
+    const GENRES = ["All", "Bollywood", "Rap / Hip-Hop", "Pop", "R&B", "Rock / Alt"];
+    let selectedGenre = "All";
+    let usedIds = JSON.parse(localStorage.getItem("barcode_used_ids") || "[]");
+    let currentCard = null;
+
+    let teams = JSON.parse(localStorage.getItem("barcode_teams") || "null") || [
+      { name: "Team 1", score: 0 },
+      { name: "Team 2", score: 0 }
+    ];
+
+    // Timer state
+    let timerSeconds = 30;
+    let timerRemaining = 30;
+    let timerInterval = null;
+
+    function saveState() {
+      localStorage.setItem("barcode_used_ids", JSON.stringify(usedIds));
+      localStorage.setItem("barcode_teams", JSON.stringify(teams));
+    }
+
+    function renderFilters() {
+      const container = document.getElementById("genreFilters");
+      container.innerHTML = "";
+      GENRES.forEach(g => {
+        const btn = document.createElement("button");
+        btn.className = "filter-chip" + (selectedGenre === g ? " active" : "");
+        btn.textContent = g;
+        btn.onclick = () => {
+          selectedGenre = g;
+          renderFilters();
+          nextCard();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function getPool() {
+      const byGenre = selectedGenre === "All"
+        ? CARDS
+        : CARDS.filter(c => c.genre === selectedGenre);
+      const unplayed = byGenre.filter(c => !usedIds.includes(c.id));
+      return { byGenre, unplayed };
+    }
+
+    function updateCounter() {
+      const { byGenre, unplayed } = getPool();
+      document.getElementById("deckCounter").textContent = `${unplayed.length} / ${byGenre.length} left`;
+    }
+
+    function nextCard() {
+      let { byGenre, unplayed } = getPool();
+      if (unplayed.length === 0) {
+        // Reset only the active genre's used IDs
+        const genreIds = new Set(byGenre.map(c => c.id));
+        usedIds = usedIds.filter(id => !genreIds.has(id));
+        unplayed = byGenre;
+      }
+
+      const randomIndex = Math.floor(Math.random() * unplayed.length);
+      currentCard = unplayed[randomIndex];
+      usedIds.push(currentCard.id);
+      saveState();
+
+      document.getElementById("cardGenre").textContent = currentCard.genre;
+      document.getElementById("cardType").textContent =
+        currentCard.type === "Emoji" ? "🧩 Emoji Puzzle" : "📜 Literal Rewrite";
+
+      const clueEl = document.getElementById("clueText");
+      clueEl.textContent = currentCard.clue;
+      clueEl.className = currentCard.type === "Emoji" ? "clue-emoji" : "clue-literal";
+
+      const ansBox = document.getElementById("answerBox");
+      ansBox.classList.remove("visible");
+      document.getElementById("answerSong").textContent = currentCard.song;
+      document.getElementById("answerArtist").textContent = currentCard.artist;
+      document.getElementById("answerNote").textContent = currentCard.note;
+
+      updateCounter();
+      resetTimer();
+    }
+
+    function revealAnswer() {
+      document.getElementById("answerBox").classList.add("visible");
+      stopTimer();
+    }
+
+    function resetDeck() {
+      usedIds = [];
+      saveState();
+      nextCard();
+    }
+
+    // Timer functions
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function updateTimerUI() {
+      const disp = document.getElementById("timerDisplay");
+      disp.textContent = formatTime(timerRemaining);
+      disp.classList.toggle("urgent", timerRemaining <= 5 && timerRemaining > 0);
+      document.getElementById("timerToggleBtn").textContent = timerInterval ? "Pause" : "Start";
+    }
+
+    function setTimer(sec) {
+      stopTimer();
+      timerSeconds = sec;
+      timerRemaining = sec;
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timerRemaining = timerSeconds;
+      updateTimerUI();
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      if (timerInterval) {
+        stopTimer();
+        return;
+      }
+      if (timerRemaining <= 0) timerRemaining = timerSeconds;
+      timerInterval = setInterval(() => {
+        timerRemaining--;
+        if (timerRemaining <= 0) {
+          timerRemaining = 0;
+          stopTimer();
+          playBuzzer();
+        }
+        updateTimerUI();
+      }, 1000);
+      updateTimerUI();
+    }
+
+    function playBuzzer() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(160, ctx.currentTime);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.5);
+      } catch (e) {}
+    }
+
+    // Scoreboard functions
+    function renderTeams() {
+      const grid = document.getElementById("teamsGrid");
+      grid.innerHTML = "";
+      teams.forEach((team, idx) => {
+        const div = document.createElement("div");
+        div.className = "team-card";
+        div.innerHTML = `
+          <div class="team-top">
+            <input class="team-name" value="${team.name}" onchange="renameTeam(${idx}, this.value)" />
+            ${teams.length > 2 ? `<button class="btn-sm" onclick="removeTeam(${idx})" style="padding:2px 6px;">✕</button>` : ""}
+          </div>
+          <div class="team-score">${team.score}</div>
+          <div class="team-btns">
+            <button onclick="changeScore(${idx}, -1)">-1</button>
+            <button class="plus" onclick="changeScore(${idx}, 1)">+1</button>
+          </div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function changeScore(idx, delta) {
+      teams[idx].score += delta;
+      saveState();
+      renderTeams();
+    }
+
+    function renameTeam(idx, val) {
+      teams[idx].name = val.trim() || `Team ${idx + 1}`;
+      saveState();
+    }
+
+    function addTeam() {
+      if (teams.length >= 6) return;
+      teams.push({ name: `Team ${teams.length + 1}`, score: 0 });
+      saveState();
+      renderTeams();
+    }
+
+    function removeTeam(idx) {
+      teams.splice(idx, 1);
+      saveState();
+      renderTeams();
+    }
+
+    function resetScores() {
+      teams.forEach(t => t.score = 0);
+      saveState();
+      renderTeams();
+    }
+
+    // Init
+    renderFilters();
+    renderTeams();
+    nextCard();
+  </script>
+</body>
+</html>
